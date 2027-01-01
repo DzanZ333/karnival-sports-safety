@@ -117,6 +117,54 @@
     .glass-card:hover, .glass-card-dark:hover {
       transform: translateY(-2px);
     }
+
+    /* iPhone long-press hold effect */
+    .hold-active {
+      transform: scale(0.94) !important;
+      filter: brightness(1.15);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .ios-context-menu {
+      position: fixed;
+      z-index: 9999;
+      background: rgba(30, 30, 30, 0.85);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 14px;
+      padding: 6px;
+      min-width: 180px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+      animation: iosMenuIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-origin: top center;
+    }
+    @keyframes iosMenuIn {
+      from { opacity: 0; transform: scale(0.85) translateY(-8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .ios-context-menu button {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      color: white;
+      font-size: 14px;
+      font-weight: 500;
+      background: transparent;
+      border: none;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .ios-context-menu button:hover,
+    .ios-context-menu button:active {
+      background: rgba(255,255,255,0.12);
+    }
+    .ios-context-menu button.danger {
+      color: #ff453a;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col relative">
@@ -1682,7 +1730,90 @@
         document.getElementById('sheetGuideModal').classList.add('hidden');
       });
 
-      // Initialize
+
+      // iPhone-style long press (hold)
+      let holdTimer = null;
+      let holdTarget = null;
+      let menuEl = null;
+
+      function showContextMenu(x, y, items) {
+        hideContextMenu();
+        menuEl = document.createElement('div');
+        menuEl.className = 'ios-context-menu';
+        menuEl.style.left = Math.min(x, window.innerWidth - 200) + 'px';
+        menuEl.style.top = Math.min(y + 8, window.innerHeight - 160) + 'px';
+        items.forEach(item => {
+          const btn = document.createElement('button');
+          btn.textContent = item.label;
+          if (item.danger) btn.classList.add('danger');
+          btn.onclick = () => { item.action(); hideContextMenu(); };
+          menuEl.appendChild(btn);
+        });
+        document.body.appendChild(menuEl);
+        setTimeout(() => {
+          document.addEventListener('click', hideContextMenu, { once: true });
+        }, 50);
+      }
+
+      function hideContextMenu() {
+        if (menuEl) { menuEl.remove(); menuEl = null; }
+      }
+
+      function startHold(e, items) {
+        holdTarget = e.currentTarget;
+        holdTarget.classList.add('hold-active');
+        holdTimer = setTimeout(() => {
+          holdTarget.classList.remove('hold-active');
+          if (navigator.vibrate) navigator.vibrate(15);
+          const rect = holdTarget.getBoundingClientRect();
+          showContextMenu(rect.left, rect.bottom, items);
+        }, 480);
+      }
+
+      function cancelHold() {
+        clearTimeout(holdTimer);
+        if (holdTarget) holdTarget.classList.remove('hold-active');
+        holdTarget = null;
+      }
+
+      // Long press on tabs
+      const tabItems = {
+        tabBtnQr: [
+          { label: 'Buka QR', action: () => switchTab('qr') },
+          { label: 'Skrin Penuh QR', action: () => { switchTab('qr'); document.getElementById('btnKioskMode').click(); } }
+        ],
+        tabBtnList: [
+          { label: 'Lihat Peserta', action: () => switchTab('list') },
+          { label: 'Export CSV', action: () => { switchTab('list'); setTimeout(() => document.getElementById('btnExportCsv')?.click(), 100); } }
+        ],
+        tabBtnDraw: [
+          { label: 'Buka Cabutan', action: () => switchTab('draw') },
+          { label: 'Reset Cabutan', action: () => { if(confirm('Reset semua pemenang?')) { state.winners = []; saveState(); renderWinners(); showToast('Cabutan direset', 'info'); } }, danger: true }
+        ]
+      };
+
+      ['tabBtnQr','tabBtnList','tabBtnDraw'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('pointerdown', (e) => startHold(e, tabItems[id] || []));
+        el.addEventListener('pointerup', cancelHold);
+        el.addEventListener('pointerleave', cancelHold);
+        el.addEventListener('pointercancel', cancelHold);
+      });
+
+      // Long press on glass cards for quick info
+      document.querySelectorAll('.glass-card, .glass-card-dark').forEach(card => {
+        card.addEventListener('pointerdown', (e) => {
+          if (e.target.closest('button, input, a')) return;
+          startHold(e, [
+            { label: 'Salin Teks', action: () => { navigator.clipboard?.writeText(card.innerText.slice(0,200)); showToast('Disalin', 'info'); } }
+          ]);
+        });
+        card.addEventListener('pointerup', cancelHold);
+        card.addEventListener('pointerleave', cancelHold);
+      });
+
+            // Initialize
       loadState();
       // Always use website form for QR (ignore old Google Form URL)
       state.qrUrl = 'https://karnival-sports-safety.vercel.app/#daftar';
