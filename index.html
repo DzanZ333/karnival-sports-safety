@@ -4,13 +4,1623 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>QR Kehadiran & Cabutan Bertuah — Sports Safety & Active Lifestyle Carnival</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .carnival-header {
+      background: linear-gradient(135deg, #0b1e3b 0%, #102a52 60%, #0d3b4c 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .carnival-accent-bar {
+      background: linear-gradient(90deg, #00a896 0%, #00a896 35%, #f2545b 35%, #f2545b 68%, #f59e0b 68%, #f59e0b 100%);
+    }
+    .stage-box {
+      background: radial-gradient(circle at top, #173a6e 0%, #0b1e3b 70%);
+      box-shadow: 0 20px 50px -12px rgba(11, 30, 59, 0.45);
+    }
+    .winner-glow {
+      animation: pulseGlow 1.6s ease-in-out infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(0, 168, 150, 0.45), 0 0 24px rgba(0, 168, 150, 0.35); }
+      50% { box-shadow: 0 0 0 10px rgba(0, 168, 150, 0), 0 0 36px rgba(242, 84, 91, 0.45); }
+    }
+    .slot-blur {
+      filter: blur(0.6px);
+      transform: scale(1.02);
+    }
+    #qrContainer img, #qrContainer canvas,
+    #kioskQrContainer img, #kioskQrContainer canvas {
+      margin: 0 auto;
+      border-radius: 0.75rem;
+    }
+  </style>
 </head>
-<body class="bg-slate-100 min-h-screen flex items-center justify-center">
-  <div class="text-center p-8 bg-white rounded-2xl shadow-lg max-w-lg">
-    <h1 class="text-2xl font-bold text-slate-800 mb-2">Sports Safety & Active Lifestyle Carnival</h1>
-    <p class="text-slate-600 mb-4">Sistem QR Kehadiran & Cabutan Bertuah</p>
-    <p class="text-sm text-teal-600">Website sedang disediakan... Sila refresh sebentar lagi.</p>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="carnival-header text-white shadow-lg">
+    <div class="carnival-accent-bar h-1.5 w-full"></div>
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <img
+          src="https://placehold.co/56x56/0b1e3b/ffffff?text=KOQ"
+          alt="Logo Kelas C KOQ"
+          class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl object-contain bg-white p-1 shadow-md shrink-0"
+        />
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-200 border border-teal-400/30">
+              Kolej Profesional MARA · Kelas C KOQ
+            </span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-tight mt-0.5">
+            Sports Safety &amp; Active Lifestyle Carnival
+          </h1>
+          <p class="text-xs text-slate-300">Sistem QR Kehadiran, Kad Stamp &amp; Cabutan Bertuah</p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center bg-slate-900/50 p-1 rounded-xl border border-white/10 w-full sm:w-auto justify-center" aria-label="Navigasi Utama">
+        <button id="tabBtnQr" type="button" class="tab-btn flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-teal-500 text-white shadow">
+          <i data-lucide="qr-code" class="w-4 h-4"></i>
+          <span>QR &amp; Daftar</span>
+        </button>
+        <button id="tabBtnList" type="button" class="tab-btn flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-200 hover:text-white hover:bg-white/10">
+          <i data-lucide="users" class="w-4 h-4"></i>
+          <span>Peserta</span>
+          <span id="navCountBadge" class="ml-0.5 px-1.5 py-0.5 text-[11px] rounded-full bg-white/15 text-white font-bold">0</span>
+        </button>
+        <button id="tabBtnDraw" type="button" class="tab-btn flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-200 hover:text-white hover:bg-white/10">
+          <i data-lucide="trophy" class="w-4 h-4"></i>
+          <span>Cabutan</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- TAB 1: QR & PENDAFTARAN -->
+    <section id="viewQr" class="space-y-5">
+
+      <!-- Live Google Sheets Auto-Sync Card -->
+      <div class="bg-gradient-to-r from-slate-900 via-[#102a52] to-teal-900 text-white rounded-2xl p-4 sm:p-5 shadow-sm border border-teal-500/30">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-teal-500/20 border border-teal-400/40 flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="sheet" class="w-5 h-5 text-teal-300"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 class="text-sm font-bold text-white">Sambungan Live Google Sheets (1 Borang Sahaja)</h2>
+                <span id="sheetSyncBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white/10 text-slate-200">
+                  Belum Disambung
+                </span>
+              </div>
+              <p class="text-xs text-slate-300 mt-0.5">
+                Peserta imbas 1 kod QR Google Form &rarr; nama masuk automatik ke senarai &amp; cabutan bertuah.
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-1 lg:max-w-xl">
+            <input
+              id="sheetUrlInput"
+              type="url"
+              placeholder="Tampal pautan Google Sheet (Publish to web CSV)..."
+              class="flex-1 min-w-0 px-3 py-2 text-xs sm:text-sm rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-400"
+            />
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="btnSyncSheet" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-xs transition">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                <span id="btnSyncSheetText">Sync Sekarang</span>
+              </button>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold cursor-pointer select-none border border-white/10">
+                <input id="chkAutoSync" type="checkbox" class="w-3.5 h-3.5 rounded accent-teal-400" />
+                <span>Auto (15s)</span>
+              </label>
+              <button id="btnSheetGuide" type="button" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-teal-200 transition" title="Cara Dapatkan Pautan Google Sheets">
+                <i data-lucide="help-circle" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+        <p id="sheetSyncStatusText" class="hidden text-xs mt-2.5 px-3 py-1.5 rounded-lg bg-black/25 text-teal-200"></p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left: QR Code Generator & Display -->
+        <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-teal-500"></span>
+                Kod QR Kehadiran
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">Imbas untuk daftar kehadiran &amp; cabutan bertuah</p>
+            </div>
+            <button id="btnKioskMode" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+              <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+              Skrin Penuh
+            </button>
+          </div>
+
+          <div class="bg-slate-50 border-2 border-dashed border-slate-200 rounded-2xl p-5 flex flex-col items-center text-center">
+            <div id="qrContainer" class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 inline-block"></div>
+            <p id="qrCaptionText" class="text-xs font-medium text-slate-600 mt-3 break-all max-w-xs"></p>
+          </div>
+
+          <div class="mt-4 space-y-3">
+            <div>
+              <label for="qrUrlInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                Pautan Borang Kehadiran (Google Form / Link Program)
+              </label>
+              <div class="flex gap-2">
+                <input
+                  id="qrUrlInput"
+                  type="url"
+                  value="https://forms.gle/SportsSafetyCarnivalKPM"
+                  placeholder="https://forms.gle/..."
+                  class="flex-1 min-w-0 px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                />
+                <button id="btnUpdateQr" type="button" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition shrink-0">
+                  Jana QR
+                </button>
+              </div>
+            </div>
+
+            <div class="flex gap-2">
+              <button id="btnDownloadQr" type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 text-xs font-semibold border border-teal-200 transition">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                Muat Turun PNG
+              </button>
+              <button id="btnCopyQrLink" type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                <i data-lucide="copy" class="w-4 h-4"></i>
+                Salin Pautan
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Quick Registration Form -->
+        <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+          <div class="flex items-start justify-between gap-3 mb-5">
+            <div>
+              <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                Pendaftaran Kehadiran &amp; Cabutan Bertuah
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Daftar peserta di kaunter — nombor cabutan bertuah dijana secara automatik.
+              </p>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="text-[11px] text-slate-500 block">Nombor Seterusnya</span>
+              <span id="nextTicketPreview" class="inline-block px-2.5 py-0.5 rounded-lg bg-rose-50 text-rose-700 font-extrabold text-sm border border-rose-200">CB-001</span>
+            </div>
+          </div>
+
+          <form id="registerForm" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="sm:col-span-2">
+                <label for="inputNama" class="block text-xs font-semibold text-slate-700 mb-1">Nama Penuh Peserta <span class="text-rose-500">*</span></label>
+                <input
+                  id="inputNama"
+                  type="text"
+                  required
+                  placeholder="Contoh: Nurul Aina binti Ahmad"
+                  class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                />
+              </div>
+
+              <div>
+                <label for="inputMatrik" class="block text-xs font-semibold text-slate-700 mb-1">No. ID / No. Matrik <span class="text-rose-500">*</span></label>
+                <input
+                  id="inputMatrik"
+                  type="text"
+                  required
+                  placeholder="Contoh: DIA2407-015"
+                  class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                />
+              </div>
+
+              <div>
+                <label for="inputKelas" class="block text-xs font-semibold text-slate-700 mb-1">Kelas / Program <span class="text-rose-500">*</span></label>
+                <input
+                  id="inputKelas"
+                  type="text"
+                  required
+                  placeholder="Contoh: DIA 2B / DBS 1A"
+                  class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                />
+              </div>
+
+              <div class="sm:col-span-2">
+                <label for="inputTelefon" class="block text-xs font-semibold text-slate-700 mb-1">No. Telefon (Pilihan)</label>
+                <input
+                  id="inputTelefon"
+                  type="tel"
+                  placeholder="Contoh: 012-3456789"
+                  class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                />
+              </div>
+            </div>
+
+            <div class="pt-1 flex flex-col sm:flex-row items-center gap-3">
+              <button type="submit" class="w-full sm:w-auto flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow-sm transition">
+                <i data-lucide="user-plus" class="w-4 h-4"></i>
+                Daftar Kehadiran &amp; Jana No. Cabutan
+              </button>
+              <button id="btnGoToDrawFromReg" type="button" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+                <i data-lucide="sparkles" class="w-4 h-4 text-rose-500"></i>
+                Ke Cabutan
+              </button>
+            </div>
+          </form>
+
+          <!-- Latest Registered Ticket Card -->
+          <div id="latestTicketCard" class="hidden mt-5 p-4 rounded-xl bg-gradient-to-r from-teal-50 to-emerald-50 border border-teal-200 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="ticket" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-teal-700">Pendaftaran Berjaya · Kad Stamp Diberikan</p>
+                <p id="latestTicketName" class="text-sm font-bold text-slate-900"></p>
+                <p id="latestTicketMeta" class="text-xs text-slate-600"></p>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="text-[10px] font-semibold uppercase text-slate-500 block">No. Cabutan</span>
+              <span id="latestTicketNo" class="text-xl font-black text-rose-600 tracking-tight"></span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- TAB 2: SENARAI PESERTA & STAMP -->
+    <section id="viewList" class="hidden space-y-5">
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">Jumlah Kehadiran</p>
+          <p id="statTotal" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">Layak Cabutan</p>
+          <p id="statEligible" class="text-2xl font-extrabold text-teal-600 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">Lengkap 4 Stamp</p>
+          <p id="statFullStamps" class="text-2xl font-extrabold text-indigo-600 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">Sudah Menang</p>
+          <p id="statWinners" class="text-2xl font-extrabold text-rose-600 mt-1">0</p>
+        </div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+        <div class="flex flex-col sm:flex-row gap-2.5 flex-1">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input
+              id="searchInput"
+              type="text"
+              placeholder="Cari nama, no. matrik, atau no. cabutan..."
+              class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500"
+            />
+          </div>
+          <select id="filterSelect" class="px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+            <option value="all">Semua Peserta</option>
+            <option value="eligible">Belum Menang</option>
+            <option value="full_stamps">Lengkap 4 Stamp</option>
+            <option value="won">Sudah Menang</option>
+          </select>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold border border-indigo-200 cursor-pointer transition">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+            Import CSV
+            <input id="csvFileInput" type="file" accept=".csv,text/csv" class="hidden" />
+          </label>
+          <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            Eksport CSV
+          </button>
+          <button id="btnClearAllModal" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold border border-rose-200 transition">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            Kosongkan
+          </button>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <th class="py-3 px-4">No. Cabutan</th>
+                <th class="py-3 px-4">Peserta</th>
+                <th class="py-3 px-4">Kelas</th>
+                <th class="py-3 px-4 text-center">4 Station Balutan (Stamp)</th>
+                <th class="py-3 px-4">Status</th>
+                <th class="py-3 px-4 text-right">Tindakan</th>
+              </tr>
+            </thead>
+            <tbody id="participantsTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+        <div id="emptyListState" class="hidden py-12 text-center px-4">
+          <i data-lucide="users" class="w-10 h-10 text-slate-300 mx-auto mb-2"></i>
+          <p class="text-sm font-semibold text-slate-700">Tiada peserta ditemui</p>
+          <p class="text-xs text-slate-500 mt-1">Daftar peserta di tab "QR &amp; Daftar" atau import fail CSV dari Google Forms.</p>
+        </div>
+      </div>
+
+      <p class="text-xs text-slate-500 flex items-center gap-1.5">
+        <i data-lucide="info" class="w-3.5 h-3.5 text-teal-600 shrink-0"></i>
+        Tip Google Forms: Muat turun respons kehadiran sebagai fail <strong>.csv</strong> (kolum Nama, No. Matrik, Kelas) dan klik <strong>Import CSV</strong> untuk terus masukkan semua peserta ke cabutan bertuah.
+      </p>
+    </section>
+
+    <!-- TAB 3: CABUTAN BERTUAH -->
+    <section id="viewDraw" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left/Center: Lucky Draw Stage -->
+        <div class="lg:col-span-8 space-y-4">
+          <div id="drawStageBox" class="stage-box rounded-3xl p-6 sm:p-8 text-white border border-white/10 relative overflow-hidden">
+            <div class="flex items-center justify-between gap-3 mb-6">
+              <div class="flex items-center gap-2">
+                <span class="px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-200 text-xs font-bold uppercase tracking-wider">
+                  Cabutan Bertuah Langsung
+                </span>
+                <span id="drawPoolBadge" class="px-2.5 py-1 rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-200 text-xs font-semibold">
+                  0 Layak
+                </span>
+              </div>
+              <button id="btnToggleSound" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold transition" title="Bunyi Kesan">
+                <i id="soundIcon" data-lucide="volume-2" class="w-4 h-4"></i>
+                <span id="soundLabel">Bunyi: Aktif</span>
+              </button>
+            </div>
+
+            <!-- Prize Selector -->
+            <div class="mb-5">
+              <label for="prizeNameInput" class="block text-xs font-semibold text-slate-300 mb-1.5">Nama / Kategori Hadiah Semasa</label>
+              <div class="flex flex-wrap gap-2">
+                <input
+                  id="prizeNameInput"
+                  type="text"
+                  value="Hadiah Utama"
+                  placeholder="Contoh: Hamper Sukan / Baucar"
+                  class="flex-1 min-w-[180px] px-3.5 py-2 rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-400 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal-400"
+                />
+                <button type="button" data-prize="Hadiah Utama" class="prize-chip px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold transition">Hadiah Utama</button>
+                <button type="button" data-prize="Hadiah Saguhati" class="prize-chip px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold transition">Saguhati</button>
+                <button type="button" data-prize="Cabutan Khas 4 Stamp" class="prize-chip px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold transition">Khas 4 Stamp</button>
+              </div>
+            </div>
+
+            <!-- Rolling Slot Display -->
+            <div id="slotDisplay" class="bg-slate-950/60 border-2 border-teal-400/40 rounded-2xl py-8 sm:py-10 px-4 text-center transition-all">
+              <p id="slotStatusLabel" class="text-xs font-bold uppercase tracking-widest text-teal-300 mb-2">
+                Sedia Untuk Cabutan
+              </p>
+              <div id="slotNumber" class="text-4xl sm:text-6xl font-black tracking-wider text-amber-400 font-mono transition-transform">
+                CB-???
+              </div>
+              <div id="slotName" class="text-xl sm:text-2xl font-extrabold text-white mt-3 min-h-[2rem]">
+                Tekan butang di bawah untuk mula
+              </div>
+              <div id="slotSub" class="text-xs sm:text-sm text-slate-300 mt-1 min-h-[1.25rem]">
+                Sports Safety &amp; Active Lifestyle Carnival
+              </div>
+            </div>
+
+            <!-- Filter Options & Spin CTA -->
+            <div class="mt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div class="space-y-2 text-xs text-slate-200">
+                <label class="flex items-center gap-2 cursor-pointer select-none">
+                  <input id="chkExcludeWinners" type="checkbox" checked class="w-4 h-4 rounded accent-teal-500" />
+                  <span>Kecualikan pemenang terdahulu</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer select-none">
+                  <input id="chkOnlyFourStamps" type="checkbox" class="w-4 h-4 rounded accent-teal-500" />
+                  <span>Hanya peserta lengkap 4 stamp balutan</span>
+                </label>
+              </div>
+
+              <button id="btnSpinDraw" type="button" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-500 hover:from-rose-600 hover:to-amber-600 text-white font-black text-base tracking-wide shadow-lg shadow-rose-900/40 active:scale-[0.98] transition disabled:opacity-50 disabled:cursor-not-allowed">
+                <i data-lucide="sparkles" class="w-5 h-5"></i>
+                <span id="btnSpinText">MULA CABUTAN!</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Winners History -->
+        <div class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col max-h-[540px]">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                <i data-lucide="award" class="w-4 h-4 text-amber-500"></i>
+                Senarai Pemenang
+              </h2>
+              <p class="text-[11px] text-slate-500">Direkodkan secara automatik</p>
+            </div>
+            <button id="btnResetWinners" type="button" class="text-xs font-semibold text-rose-600 hover:text-rose-700 px-2 py-1 rounded-lg hover:bg-rose-50 transition">
+              Set Semula
+            </button>
+          </div>
+
+          <div id="winnersListContainer" class="flex-1 overflow-y-auto divide-y divide-slate-100 my-2"></div>
+
+          <div id="emptyWinnersState" class="py-10 text-center">
+            <i data-lucide="trophy" class="w-8 h-8 text-slate-300 mx-auto mb-2"></i>
+            <p class="text-xs font-medium text-slate-500">Belum ada pemenang dicabut.</p>
+          </div>
+
+          <button id="btnExportWinners" type="button" class="mt-2 w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            Eksport Senarai Pemenang (CSV)
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Kiosk Fullscreen QR Modal -->
+  <div id="kioskModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 text-center relative shadow-2xl">
+      <button id="btnCloseKiosk" type="button" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition" aria-label="Tutup">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <img
+        src="https://placehold.co/56x56/0b1e3b/ffffff?text=KOQ"
+        alt="Logo Kelas C KOQ"
+        class="w-16 h-16 mx-auto object-contain mb-2"
+      />
+      <p class="text-xs font-bold uppercase tracking-wider text-teal-600">Sports Safety &amp; Active Lifestyle Carnival</p>
+      <h3 class="text-xl font-black text-slate-900 mt-1">IMBAS KOD QR KEHADIRAN</h3>
+      <p class="text-xs text-slate-500 mt-1 mb-5">Daftar sekarang untuk menyertai Cabutan Bertuah!</p>
+      <div id="kioskQrContainer" class="inline-block p-4 bg-white rounded-2xl border-2 border-slate-200 shadow-inner"></div>
+      <p id="kioskUrlLabel" class="text-xs text-slate-500 mt-4 break-all font-medium"></p>
+    </div>
   </div>
+
+  <!-- Confirmation Modal (Replaces window.confirm) -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl">
+      <h3 id="confirmTitle" class="text-base font-bold text-slate-900">Sahkan Tindakan</h3>
+      <p id="confirmMessage" class="text-sm text-slate-600 mt-2"></p>
+      <div class="mt-5 flex justify-end gap-2">
+        <button id="btnConfirmCancel" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Batal</button>
+        <button id="btnConfirmOk" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition">Ya, Teruskan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Google Sheets Setup Guide Modal -->
+  <div id="sheetGuideModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <i data-lucide="sheet" class="w-4 h-4 text-teal-600"></i>
+          Cara Sambung Google Form &rarr; Live Cabutan
+        </h3>
+        <button id="btnCloseSheetGuide" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <ol class="mt-4 space-y-3 text-xs sm:text-sm text-slate-700 list-decimal pl-5">
+        <li>Bina <strong>1 Google Form</strong> kehadiran (soalan: <em>Nama Penuh</em>, <em>No. Matrik</em>, <em>Kelas</em>) dan tampal pautannya di kotak <strong>Kod QR Kehadiran</strong>.</li>
+        <li>Dalam Google Form, klik tab <strong>Responses &rarr; Link to Sheets</strong> untuk buka Google Sheet.</li>
+        <li>Dalam Google Sheet, klik <strong>File &rarr; Share &rarr; Publish to web</strong>, pilih <strong>Comma-separated values (.csv)</strong>, klik <strong>Publish</strong> dan salin pautannya.</li>
+        <li>Tampal pautan tersebut di ruangan <strong>Sambungan Live Google Sheets</strong>, klik <strong>Sync Sekarang</strong> dan aktifkan <strong>Auto (15s)</strong>.</li>
+      </ol>
+      <div class="mt-5 flex justify-end">
+        <button id="btnOkSheetGuide" type="button" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition">Faham</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'kpm_sports_carnival_v1';
+
+      const SAMPLE_PARTICIPANTS = [
+        { id: 'p1', ticket: 'CB-001', name: 'Muhammad Amirul Hakim', matric: 'DIA2407-001', kelas: 'DIA 2B', phone: '011-2345678', time: '08:45', stamps: [true, true, true, true], won: false },
+        { id: 'p2', ticket: 'CB-002', name: 'Nurul Aina Syafiqah', matric: 'DIA2407-014', kelas: 'DIA 2B', phone: '012-3456781', time: '08:48', stamps: [true, true, true, true], won: false },
+        { id: 'p3', ticket: 'CB-003', name: 'Ahmad Danial Irfan', matric: 'DBS2407-022', kelas: 'DBS 2A', phone: '013-9876543', time: '08:52', stamps: [true, true, false, false], won: false },
+        { id: 'p4', ticket: 'CB-004', name: 'Siti Aisyah Humaira', matric: 'DEC2407-009', kelas: 'DEC 1C', phone: '019-2233445', time: '08:55', stamps: [true, true, true, true], won: false },
+        { id: 'p5', ticket: 'CB-005', name: 'Muhammad Haziq Zikri', matric: 'DIA2407-031', kelas: 'DIA 2A', phone: '017-6655443', time: '09:01', stamps: [true, false, true, false], won: false },
+        { id: 'p6', ticket: 'CB-006', name: 'Puteri Balqis Sofea', matric: 'DBS2407-045', kelas: 'DBS 2C', phone: '014-8899001', time: '09:04', stamps: [true, true, true, true], won: false },
+        { id: 'p7', ticket: 'CB-007', name: 'Wan Muhammad Syamil', matric: 'DEC2407-018', kelas: 'DEC 2B', phone: '016-7788992', time: '09:09', stamps: [true, true, true, false], won: false },
+        { id: 'p8', ticket: 'CB-008', name: 'Farah Nadia Izzati', matric: 'DIA2407-027', kelas: 'DIA 2B', phone: '018-5544332', time: '09:12', stamps: [true, true, true, true], won: false }
+      ];
+
+      let state = {
+        activeTab: 'qr',
+        qrUrl: 'https://forms.gle/SportsSafetyCarnivalKPM',
+        sheetUrl: '',
+        participants: [],
+        winners: [],
+        nextSeq: 9,
+        soundEnabled: true,
+        isSpinning: false
+      };
+
+      let spinTimer = null;
+      let autoSyncTimer = null;
+      let audioCtx = null;
+      let pendingConfirmAction = null;
+
+      // Safe localStorage load/save
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.participants)) {
+              state.participants = parsed.participants;
+              state.winners = Array.isArray(parsed.winners) ? parsed.winners : [];
+              state.qrUrl = parsed.qrUrl || state.qrUrl;
+              state.sheetUrl = parsed.sheetUrl || '';
+              state.nextSeq = typeof parsed.nextSeq === 'number' ? parsed.nextSeq : state.participants.length + 1;
+              return;
+            }
+          }
+        } catch (e) {
+          // Ignore storage restrictions
+        }
+        state.participants = SAMPLE_PARTICIPANTS.map(p => ({ ...p, stamps: [...p.stamps] }));
+        state.winners = [];
+        state.nextSeq = 9;
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            qrUrl: state.qrUrl,
+            sheetUrl: state.sheetUrl,
+            participants: state.participants,
+            winners: state.winners,
+            nextSeq: state.nextSeq
+          }));
+        } catch (e) {
+          // Ignore storage restrictions
+        }
+      }
+
+      function formatTicket(num) {
+        return 'CB-' + String(num).padStart(3, '0');
+      }
+
+      function getTimeNow() {
+        const d = new Date();
+        return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      }
+
+      function showToast(msg, type) {
+        const container = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        const bg = type === 'error' ? 'bg-rose-600' : type === 'info' ? 'bg-slate-800' : 'bg-teal-600';
+        el.className = `${bg} text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-lg pointer-events-auto transition-all`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(6px)';
+          setTimeout(() => el.remove(), 250);
+        }, 2800);
+      }
+
+      // Web Audio synthesized ticks & win fanfare
+      function ensureAudio() {
+        if (!state.soundEnabled) return null;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+          return audioCtx;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function playTick(freq) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq || 520, ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.055);
+      }
+
+      function playWinFanfare() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          const t = ctx.currentTime + idx * 0.1;
+          osc.frequency.setValueAtTime(n, t);
+          gain.gain.setValueAtTime(0.14, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.38);
+        });
+      }
+
+      // Compact pure-JS QR Code Encoder (Byte Mode, Level L, Versions 1-6) for instant offline/fallback canvas rendering
+      function drawFallbackQR(targetEl, text, size) {
+        const bytes = Array.from(new TextEncoder().encode(text));
+        // Version capacities (Byte mode, ECC Level L): [version, totalCodewords, dataCodewords, ecPerBlock, alignPos]
+        const specs = [
+          [1, 26, 19, 7, []],
+          [2, 44, 34, 10, [6, 18]],
+          [3, 70, 55, 15, [6, 22]],
+          [4, 100, 80, 20, [6, 26]],
+          [5, 134, 108, 26, [6, 30]],
+          [6, 172, 136, 18, [6, 34]] // V6 uses 2 blocks; cap at V5 (106 bytes) for single-block simplicity
+        ];
+        const spec = specs.slice(0, 5).find(sp => bytes.length <= sp[2] - 2) || specs[4];
+        const ver = spec[0], totalCW = spec[1], dataCW = spec[2], ecCW = spec[3], align = spec[4];
+        const dim = 17 + ver * 4;
+        const payload = bytes.slice(0, dataCW - 2);
+
+        // Bit buffer: mode 0100 (Byte), 8-bit length, payload bytes, terminator, pad
+        const bits = [];
+        const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+        pushBits(0b0100, 4);
+        pushBits(payload.length, 8);
+        payload.forEach(b => pushBits(b, 8));
+        pushBits(0, Math.min(4, dataCW * 8 - bits.length));
+        while (bits.length % 8 !== 0) bits.push(0);
+        const padBytes = [0xec, 0x11];
+        let pi = 0;
+        while (bits.length < dataCW * 8) { pushBits(padBytes[pi % 2], 8); pi++; }
+
+        const data = [];
+        for (let i = 0; i < bits.length; i += 8) {
+          let b = 0;
+          for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+          data.push(b);
+        }
+
+        // GF(256) Reed-Solomon
+        const exp = new Uint8Array(512), log = new Uint8Array(256);
+        let x = 1;
+        for (let i = 0; i < 255; i++) { exp[i] = x; log[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
+        for (let i = 255; i < 512; i++) exp[i] = exp[i - 255];
+        const gfMul = (a, b) => (a && b) ? exp[log[a] + log[b]] : 0;
+
+        let gen = [1];
+        for (let i = 0; i < ecCW; i++) {
+          const next = new Array(gen.length + 1).fill(0);
+          for (let j = 0; j < gen.length; j++) {
+            next[j] ^= gen[j];
+            next[j + 1] ^= gfMul(gen[j], exp[i]);
+          }
+          gen = next;
+        }
+        const rem = data.concat(new Array(ecCW).fill(0));
+        for (let i = 0; i < data.length; i++) {
+          const coef = rem[i];
+          if (coef !== 0) {
+            for (let j = 0; j < gen.length; j++) rem[i + j] ^= gfMul(gen[j], coef);
+          }
+        }
+        const codewords = data.concat(rem.slice(data.length));
+
+        // Build matrix
+        const mat = Array.from({ length: dim }, () => new Int8Array(dim).fill(-1));
+        const isFunc = Array.from({ length: dim }, () => new Uint8Array(dim));
+        const setFunc = (r, c, v) => { if (r >= 0 && r < dim && c >= 0 && c < dim) { mat[r][c] = v ? 1 : 0; isFunc[r][c] = 1; } };
+
+        const drawFinder = (r0, c0) => {
+          for (let dr = -1; dr <= 7; dr++) {
+            for (let dc = -1; dc <= 7; dc++) {
+              const r = r0 + dr, c = c0 + dc;
+              if (r < 0 || r >= dim || c < 0 || c >= dim) continue;
+              const inOuter = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+              const border = dr === 0 || dr === 6 || dc === 0 || dc === 6;
+              const center = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
+              setFunc(r, c, inOuter && (border || center));
+            }
+          }
+        };
+        drawFinder(0, 0);
+        drawFinder(0, dim - 7);
+        drawFinder(dim - 7, 0);
+
+        for (let i = 8; i < dim - 8; i++) {
+          setFunc(6, i, i % 2 === 0);
+          setFunc(i, 6, i % 2 === 0);
+        }
+        if (align.length === 2) {
+          const ac = align[1];
+          for (let dr = -2; dr <= 2; dr++) {
+            for (let dc = -2; dc <= 2; dc++) {
+              setFunc(ac + dr, ac + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+            }
+          }
+        }
+        setFunc(dim - 8, 8, 1);
+
+        // Format info for ECC Level L (01) + Mask 0 (000) => 01000 => 0x77c4 (MSB first)
+        const fmt = 0x77c4;
+        const fmtBit = (i) => (fmt >> (14 - i)) & 1;
+        const c1 = [0,1,2,3,4,5,7,8];
+        for (let i = 0; i < 8; i++) setFunc(8, c1[i], fmtBit(i));
+        const r1 = [7,5,4,3,2,1,0];
+        for (let i = 0; i < 7; i++) setFunc(r1[i], 8, fmtBit(8 + i));
+        for (let i = 0; i < 7; i++) setFunc(dim - 1 - i, 8, fmtBit(i));
+        for (let i = 0; i < 8; i++) setFunc(8, dim - 8 + i, fmtBit(7 + i));
+
+        // Place data bits (zigzag, mask 0: (r + c) % 2 === 0)
+        const allBits = [];
+        codewords.forEach(cw => { for (let i = 7; i >= 0; i--) allBits.push((cw >> i) & 1); });
+        let bi = 0, up = true;
+        for (let col = dim - 1; col > 0; col -= 2) {
+          if (col === 6) col--;
+          for (let k = 0; k < dim; k++) {
+            const row = up ? (dim - 1 - k) : k;
+            for (let dc = 0; dc < 2; dc++) {
+              const c = col - dc;
+              if (!isFunc[row][c]) {
+                const bit = bi < allBits.length ? allBits[bi++] : 0;
+                mat[row][c] = ((row + c) % 2 === 0) ? (bit ^ 1) : bit;
+              }
+            }
+          }
+          up = !up;
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, size, size);
+        const quiet = 2;
+        const cell = size / (dim + quiet * 2);
+        ctx.fillStyle = '#0b1e3b';
+        for (let r = 0; r < dim; r++) {
+          for (let c = 0; c < dim; c++) {
+            if (mat[r][c] === 1) {
+              ctx.fillRect(
+                Math.floor((c + quiet) * cell),
+                Math.floor((r + quiet) * cell),
+                Math.ceil(cell),
+                Math.ceil(cell)
+              );
+            }
+          }
+        }
+        targetEl.appendChild(canvas);
+      }
+
+      // Render QR Code
+      function renderQR(targetEl, url, size) {
+        targetEl.innerHTML = '';
+        const text = url || 'https://forms.gle/SportsSafetyCarnivalKPM';
+        if (typeof QRCode !== 'undefined') {
+          new QRCode(targetEl, {
+            text: text,
+            width: size,
+            height: size,
+            colorDark: '#0b1e3b',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.H
+          });
+        } else {
+          drawFallbackQR(targetEl, text, size);
+        }
+      }
+
+      function updateQrDisplays() {
+        const url = state.qrUrl.trim() || 'https://forms.gle/SportsSafetyCarnivalKPM';
+        document.getElementById('qrUrlInput').value = url;
+        document.getElementById('qrCaptionText').textContent = url;
+        document.getElementById('kioskUrlLabel').textContent = url;
+        renderQR(document.getElementById('qrContainer'), url, 196);
+        renderQR(document.getElementById('kioskQrContainer'), url, 260);
+      }
+
+      // Switch Tabs
+      function switchTab(tab) {
+        state.activeTab = tab;
+        const views = { qr: 'viewQr', list: 'viewList', draw: 'viewDraw' };
+        const btns = { qr: 'tabBtnQr', list: 'tabBtnList', draw: 'tabBtnDraw' };
+
+        Object.keys(views).forEach(k => {
+          document.getElementById(views[k]).classList.toggle('hidden', k !== tab);
+          const btn = document.getElementById(btns[k]);
+          if (k === tab) {
+            btn.className = 'tab-btn flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-teal-500 text-white shadow';
+          } else {
+            btn.className = 'tab-btn flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-200 hover:text-white hover:bg-white/10';
+          }
+        });
+
+        if (tab === 'list') renderTable();
+        if (tab === 'draw') renderDrawPoolInfo();
+      }
+
+      function isFourStamps(p) {
+        return Array.isArray(p.stamps) && p.stamps.every(Boolean);
+      }
+
+      function getEligiblePool() {
+        const excludeWinners = document.getElementById('chkExcludeWinners').checked;
+        const onlyFour = document.getElementById('chkOnlyFourStamps').checked;
+        return state.participants.filter(p => {
+          if (excludeWinners && p.won) return false;
+          if (onlyFour && !isFourStamps(p)) return false;
+          return true;
+        });
+      }
+
+      function renderCounts() {
+        const total = state.participants.length;
+        const wonCount = state.participants.filter(p => p.won).length;
+        const fullStampCount = state.participants.filter(isFourStamps).length;
+        const eligibleCount = total - wonCount;
+
+        document.getElementById('navCountBadge').textContent = total;
+        document.getElementById('nextTicketPreview').textContent = formatTicket(state.nextSeq);
+        document.getElementById('statTotal').textContent = total;
+        document.getElementById('statEligible').textContent = eligibleCount;
+        document.getElementById('statFullStamps').textContent = fullStampCount;
+        document.getElementById('statWinners').textContent = wonCount;
+        renderDrawPoolInfo();
+      }
+
+      function renderDrawPoolInfo() {
+        const pool = getEligiblePool();
+        document.getElementById('drawPoolBadge').textContent = pool.length + ' Layak';
+      }
+
+      // Render Participants Table
+      function renderTable() {
+        const tbody = document.getElementById('participantsTableBody');
+        const emptyEl = document.getElementById('emptyListState');
+        const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+        const filter = document.getElementById('filterSelect').value;
+
+        const filtered = state.participants.filter(p => {
+          if (filter === 'eligible' && p.won) return false;
+          if (filter === 'won' && !p.won) return false;
+          if (filter === 'full_stamps' && !isFourStamps(p)) return false;
+          if (q) {
+            const hay = `${p.ticket} ${p.name} ${p.matric} ${p.kelas}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        tbody.innerHTML = '';
+        if (filtered.length === 0) {
+          emptyEl.classList.remove('hidden');
+          return;
+        }
+        emptyEl.classList.add('hidden');
+
+        const stationLabels = ['S1', 'S2', 'S3', 'S4'];
+        const stationTitles = ['Balutan Luka', 'Anduh Lengan', 'Sendi Terseliuh', 'Sports Taping'];
+
+        filtered.forEach(p => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-50/80 transition';
+
+          const stampsHtml = stationLabels.map((lbl, idx) => {
+            const done = p.stamps[idx];
+            return `<button type="button" data-action="toggle-stamp" data-id="${p.id}" data-idx="${idx}" title="${stationTitles[idx]}" class="w-7 h-7 rounded-lg text-[11px] font-bold border transition ${done ? 'bg-teal-600 text-white border-teal-600 shadow-xs' : 'bg-white text-slate-400 border-slate-200 hover:border-teal-400'}">${lbl}</button>`;
+          }).join('');
+
+          const statusHtml = p.won
+            ? '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Menang</span>'
+            : '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-50 text-teal-700">Layak</span>';
+
+          tr.innerHTML = `
+            <td class="py-3 px-4 font-mono font-extrabold text-rose-600 whitespace-nowrap">${escapeHtml(p.ticket)}</td>
+            <td class="py-3 px-4">
+              <div class="font-bold text-slate-900">${escapeHtml(p.name)}</div>
+              <div class="text-xs text-slate-500">${escapeHtml(p.matric)} · ${escapeHtml(p.time || '-')}</div>
+            </td>
+            <td class="py-3 px-4 text-xs font-semibold text-slate-700 whitespace-nowrap">${escapeHtml(p.kelas)}</td>
+            <td class="py-3 px-4">
+              <div class="flex items-center justify-center gap-1.5">${stampsHtml}</div>
+            </td>
+            <td class="py-3 px-4 whitespace-nowrap">${statusHtml}</td>
+            <td class="py-3 px-4 text-right whitespace-nowrap">
+              <button type="button" data-action="delete-participant" data-id="${p.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Padam Peserta">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // Render Winners History
+      function renderWinners() {
+        const container = document.getElementById('winnersListContainer');
+        const emptyEl = document.getElementById('emptyWinnersState');
+        container.innerHTML = '';
+
+        if (state.winners.length === 0) {
+          emptyEl.classList.remove('hidden');
+          return;
+        }
+        emptyEl.classList.add('hidden');
+
+        state.winners.forEach((w, i) => {
+          const item = document.createElement('div');
+          item.className = 'py-3 flex items-start justify-between gap-3';
+          item.innerHTML = `
+            <div class="flex items-start gap-2.5">
+              <span class="w-6 h-6 rounded-full bg-amber-100 text-amber-700 text-xs font-black flex items-center justify-center shrink-0 mt-0.5">${state.winners.length - i}</span>
+              <div>
+                <p class="text-xs font-bold text-teal-700">${escapeHtml(w.prize)}</p>
+                <p class="text-sm font-bold text-slate-900 leading-tight">${escapeHtml(w.name)}</p>
+                <p class="text-[11px] text-slate-500">${escapeHtml(w.ticket)} · ${escapeHtml(w.kelas)} · ${escapeHtml(w.time)}</p>
+              </div>
+            </div>
+          `;
+          container.appendChild(item);
+        });
+      }
+
+      // Lucky Draw Spin Logic
+      function startLuckyDraw() {
+        if (state.isSpinning) return;
+        const pool = getEligiblePool();
+        if (pool.length === 0) {
+          showToast('Tiada peserta yang layak untuk cabutan ini.', 'error');
+          return;
+        }
+
+        if (spinTimer) {
+          clearTimeout(spinTimer);
+          spinTimer = null;
+        }
+
+        state.isSpinning = true;
+        const btn = document.getElementById('btnSpinDraw');
+        const btnText = document.getElementById('btnSpinText');
+        const slotDisplay = document.getElementById('slotDisplay');
+        const slotStatus = document.getElementById('slotStatusLabel');
+        const slotNumber = document.getElementById('slotNumber');
+        const slotName = document.getElementById('slotName');
+        const slotSub = document.getElementById('slotSub');
+
+        btn.disabled = true;
+        btnText.textContent = 'SEDANG MENCABUT...';
+        slotDisplay.classList.remove('winner-glow', 'border-amber-400');
+        slotStatus.textContent = 'Mencari Pemenang Bertuah...';
+        slotNumber.classList.add('slot-blur');
+
+        const winner = pool[Math.floor(Math.random() * pool.length)];
+        const totalSteps = 26;
+        let step = 0;
+
+        function tick() {
+          step++;
+          const preview = step === totalSteps ? winner : pool[Math.floor(Math.random() * pool.length)];
+          slotNumber.textContent = preview.ticket;
+          slotName.textContent = preview.name;
+          slotSub.textContent = `${preview.matric} · ${preview.kelas}`;
+          playTick(380 + step * 14);
+
+          if (step < totalSteps) {
+            const delay = step < 16 ? 60 : step < 22 ? 120 : 210;
+            spinTimer = setTimeout(tick, delay);
+          } else {
+            finishDraw(winner);
+          }
+        }
+
+        tick();
+      }
+
+      function finishDraw(winner) {
+        state.isSpinning = false;
+        const btn = document.getElementById('btnSpinDraw');
+        const btnText = document.getElementById('btnSpinText');
+        const slotDisplay = document.getElementById('slotDisplay');
+        const slotStatus = document.getElementById('slotStatusLabel');
+        const slotNumber = document.getElementById('slotNumber');
+
+        btn.disabled = false;
+        btnText.textContent = 'CABUT LAGI!';
+        slotNumber.classList.remove('slot-blur');
+        slotDisplay.classList.add('winner-glow', 'border-amber-400');
+
+        const prize = (document.getElementById('prizeNameInput').value || 'Hadiah Cabutan Bertuah').trim();
+        slotStatus.textContent = `TAHNIAH PEMENANG — ${prize.toUpperCase()}!`;
+
+        const target = state.participants.find(p => p.id === winner.id);
+        if (target) target.won = true;
+
+        state.winners.unshift({
+          id: 'w_' + Date.now(),
+          participantId: winner.id,
+          ticket: winner.ticket,
+          name: winner.name,
+          matric: winner.matric,
+          kelas: winner.kelas,
+          prize: prize,
+          time: getTimeNow()
+        });
+
+        saveState();
+        renderCounts();
+        renderTable();
+        renderWinners();
+        playWinFanfare();
+
+        if (typeof confetti === 'function') {
+          confetti({ particleCount: 95, spread: 75, origin: { y: 0.6 }, colors: ['#00a896', '#f2545b', '#f59e0b', '#ffffff'] });
+        }
+      }
+
+      // Confirm Modal Helpers
+      function openConfirm(title, message, onConfirm) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        pendingConfirmAction = onConfirm;
+        document.getElementById('confirmModal').classList.remove('hidden');
+      }
+
+      function closeConfirm() {
+        document.getElementById('confirmModal').classList.add('hidden');
+        pendingConfirmAction = null;
+      }
+
+      // CSV Export Helper
+      function downloadCsv(filename, rows) {
+        const csvContent = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      // Event Bindings
+      document.getElementById('tabBtnQr').addEventListener('click', () => switchTab('qr'));
+      document.getElementById('tabBtnList').addEventListener('click', () => switchTab('list'));
+      document.getElementById('tabBtnDraw').addEventListener('click', () => switchTab('draw'));
+      document.getElementById('btnGoToDrawFromReg').addEventListener('click', () => switchTab('draw'));
+
+      document.getElementById('btnUpdateQr').addEventListener('click', () => {
+        const val = document.getElementById('qrUrlInput').value.trim();
+        if (!val) {
+          showToast('Sila masukkan pautan URL terlebih dahulu.', 'error');
+          return;
+        }
+        state.qrUrl = val;
+        saveState();
+        updateQrDisplays();
+        showToast('Kod QR kehadiran berjaya dikemas kini!', 'success');
+      });
+
+      document.getElementById('btnCopyQrLink').addEventListener('click', () => {
+        const val = state.qrUrl;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(val).then(() => showToast('Pautan disalin!', 'info')).catch(() => fallbackCopy(val));
+        } else {
+          fallbackCopy(val);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Pautan disalin!', 'info');
+        } catch (e) {
+          showToast('Gagal menyalin pautan.', 'error');
+        }
+        ta.remove();
+      }
+
+      document.getElementById('btnDownloadQr').addEventListener('click', () => {
+        const container = document.getElementById('qrContainer');
+        const canvas = container.querySelector('canvas');
+        const img = container.querySelector('img');
+        const dataUrl = canvas ? canvas.toDataURL('image/png') : (img ? img.src : null);
+        if (!dataUrl) {
+          showToast('Kod QR belum sedia untuk dimuat turun.', 'error');
+          return;
+        }
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = 'QR_Kehadiran_SportsSafetyCarnival.png';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast('Fail PNG Kod QR dimuat turun!', 'success');
+      });
+
+      document.getElementById('btnKioskMode').addEventListener('click', () => {
+        document.getElementById('kioskModal').classList.remove('hidden');
+      });
+      document.getElementById('btnCloseKiosk').addEventListener('click', () => {
+        document.getElementById('kioskModal').classList.add('hidden');
+      });
+
+      // Registration Submit
+      document.getElementById('registerForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('inputNama').value.trim();
+        const matric = document.getElementById('inputMatrik').value.trim().toUpperCase();
+        const kelas = document.getElementById('inputKelas').value.trim().toUpperCase();
+        const phone = document.getElementById('inputTelefon').value.trim();
+
+        if (!name || !matric || !kelas) {
+          showToast('Sila lengkapkan Nama, No. ID dan Kelas.', 'error');
+          return;
+        }
+
+        const ticket = formatTicket(state.nextSeq++);
+        const participant = {
+          id: 'p_' + Date.now(),
+          ticket,
+          name,
+          matric,
+          kelas,
+          phone,
+          time: getTimeNow(),
+          stamps: [false, false, false, false],
+          won: false
+        };
+
+        state.participants.unshift(participant);
+        saveState();
+        renderCounts();
+        renderTable();
+
+        document.getElementById('latestTicketName').textContent = name;
+        document.getElementById('latestTicketMeta').textContent = `${matric} · ${kelas} · Masa: ${participant.time}`;
+        document.getElementById('latestTicketNo').textContent = ticket;
+        document.getElementById('latestTicketCard').classList.remove('hidden');
+
+        e.target.reset();
+        document.getElementById('inputNama').focus();
+        showToast(`${name} berjaya didaftarkan (${ticket})!`, 'success');
+      });
+
+      // Table delegated actions
+      document.getElementById('participantsTableBody').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+
+        if (action === 'toggle-stamp') {
+          const idx = Number(btn.dataset.idx);
+          const p = state.participants.find(x => x.id === id);
+          if (p) {
+            p.stamps[idx] = !p.stamps[idx];
+            saveState();
+            renderCounts();
+            renderTable();
+          }
+        } else if (action === 'delete-participant') {
+          const p = state.participants.find(x => x.id === id);
+          if (!p) return;
+          openConfirm('Padam Peserta?', `Adakah anda pasti mahu memadam ${p.name} (${p.ticket})?`, () => {
+            state.participants = state.participants.filter(x => x.id !== id);
+            saveState();
+            renderCounts();
+            renderTable();
+            showToast('Peserta telah dipadam.', 'info');
+          });
+        }
+      });
+
+      document.getElementById('searchInput').addEventListener('input', renderTable);
+      document.getElementById('filterSelect').addEventListener('change', renderTable);
+
+      // CSV Import
+      document.getElementById('csvFileInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const text = String(ev.target.result || '');
+          const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+          if (lines.length === 0) {
+            showToast('Fail CSV kosong.', 'error');
+            return;
+          }
+          let added = 0;
+          lines.forEach((line, i) => {
+            const cols = line.split(',').map(c => c.replace(/^"|"$/g, '').trim());
+            // Skip header row if detected
+            if (i === 0 && /nama|name|timestamp|masa/i.test(line)) return;
+            // Support Google Forms format (Timestamp, Nama, Matrik, Kelas) or simple (Nama, Matrik, Kelas)
+            let name = cols[0], matric = cols[1] || '-', kelas = cols[2] || '-';
+            if (cols.length >= 4 && /\d{4}|\d{1,2}\/\d{1,2}/.test(cols[0])) {
+              name = cols[1];
+              matric = cols[2] || '-';
+              kelas = cols[3] || '-';
+            }
+            if (!name) return;
+            state.participants.push({
+              id: 'csv_' + Date.now() + '_' + i,
+              ticket: formatTicket(state.nextSeq++),
+              name,
+              matric: matric.toUpperCase(),
+              kelas: kelas.toUpperCase(),
+              phone: '',
+              time: getTimeNow(),
+              stamps: [false, false, false, false],
+              won: false
+            });
+            added++;
+          });
+          saveState();
+          renderCounts();
+          renderTable();
+          showToast(`${added} peserta berjaya diimport daripada CSV!`, 'success');
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('btnExportCsv').addEventListener('click', () => {
+        const rows = [['No. Cabutan', 'Nama', 'No. Matrik', 'Kelas', 'Masa', 'S1 Luka', 'S2 Anduh', 'S3 Sendi', 'S4 Taping', 'Status']];
+        state.participants.forEach(p => {
+          rows.push([
+            p.ticket, p.name, p.matric, p.kelas, p.time,
+            p.stamps[0] ? 'Ya' : 'Tidak',
+            p.stamps[1] ? 'Ya' : 'Tidak',
+            p.stamps[2] ? 'Ya' : 'Tidak',
+            p.stamps[3] ? 'Ya' : 'Tidak',
+            p.won ? 'Menang' : 'Layak'
+          ]);
+        });
+        downloadCsv('Kehadiran_SportsSafetyCarnival.csv', rows);
+        showToast('Senarai kehadiran dieksport!', 'success');
+      });
+
+      document.getElementById('btnClearAllModal').addEventListener('click', () => {
+        openConfirm('Kosongkan Semua Data?', 'Semua senarai peserta dan rekod pemenang akan dipadam untuk mula baharu.', () => {
+          state.participants = [];
+          state.winners = [];
+          state.nextSeq = 1;
+          saveState();
+          renderCounts();
+          renderTable();
+          renderWinners();
+          showToast('Semua data telah dikosongkan.', 'info');
+        });
+      });
+
+      // Lucky Draw Controls
+      document.getElementById('btnSpinDraw').addEventListener('click', startLuckyDraw);
+      document.getElementById('chkExcludeWinners').addEventListener('change', renderDrawPoolInfo);
+      document.getElementById('chkOnlyFourStamps').addEventListener('change', renderDrawPoolInfo);
+
+      document.querySelectorAll('.prize-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          document.getElementById('prizeNameInput').value = chip.dataset.prize;
+        });
+      });
+
+      document.getElementById('btnToggleSound').addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        document.getElementById('soundLabel').textContent = state.soundEnabled ? 'Bunyi: Aktif' : 'Bunyi: Senyap';
+        const icon = document.getElementById('soundIcon');
+        icon.setAttribute('data-lucide', state.soundEnabled ? 'volume-2' : 'volume-x');
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+      });
+
+      document.getElementById('btnResetWinners').addEventListener('click', () => {
+        if (state.winners.length === 0) return;
+        openConfirm('Set Semula Pemenang?', 'Rekod pemenang akan dikosongkan dan semua peserta layak dicabut semula.', () => {
+          state.winners = [];
+          state.participants.forEach(p => { p.won = false; });
+          saveState();
+          renderCounts();
+          renderTable();
+          renderWinners();
+          showToast('Rekod pemenang diset semula.', 'info');
+        });
+      });
+
+      document.getElementById('btnExportWinners').addEventListener('click', () => {
+        if (state.winners.length === 0) {
+          showToast('Belum ada pemenang untuk dieksport.', 'error');
+          return;
+        }
+        const rows = [['Hadiah', 'No. Cabutan', 'Nama', 'No. Matrik', 'Kelas', 'Masa']];
+        state.winners.forEach(w => rows.push([w.prize, w.ticket, w.name, w.matric, w.kelas, w.time]));
+        downloadCsv('Pemenang_CabutanBertuah_Carnival.csv', rows);
+        showToast('Senarai pemenang dieksport!', 'success');
+      });
+
+      // Confirm Modal Buttons
+      document.getElementById('btnConfirmCancel').addEventListener('click', closeConfirm);
+      document.getElementById('btnConfirmOk').addEventListener('click', () => {
+        const fn = pendingConfirmAction;
+        closeConfirm();
+        if (typeof fn === 'function') fn();
+      });
+
+      // Parse CSV safely (supports quoted commas)
+      function parseCsvRows(text) {
+        const rows = [];
+        let row = [];
+        let field = '';
+        let inQuotes = false;
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          if (inQuotes) {
+            if (ch === '"' && text[i + 1] === '"') {
+              field += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              field += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === ',') {
+              row.push(field.trim());
+              field = '';
+            } else if (ch === '\n' || ch === '\r') {
+              if (ch === '\r' && text[i + 1] === '\n') i++;
+              row.push(field.trim());
+              if (row.some(c => c !== '')) rows.push(row);
+              row = [];
+              field = '';
+            } else {
+              field += ch;
+            }
+          }
+        }
+        row.push(field.trim());
+        if (row.some(c => c !== '')) rows.push(row);
+        return rows;
+      }
+
+      function normalizeGoogleSheetCsvUrl(rawUrl) {
+        const url = (rawUrl || '').trim();
+        if (!url) return '';
+        if (url.includes('output=csv') || url.includes('format=csv')) return url;
+        const m = url.match(/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+        if (m && !url.includes('/d/e/')) {
+          return `https://docs.google.com/spreadsheets/d/${m[1]}/export?format=csv`;
+        }
+        return url;
+      }
+
+      function setSheetSyncStatus(badgeText, badgeCls, detailText) {
+        const badge = document.getElementById('sheetSyncBadge');
+        const detail = document.getElementById('sheetSyncStatusText');
+        badge.textContent = badgeText;
+        badge.className = `inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold ${badgeCls}`;
+        if (detailText) {
+          detail.textContent = detailText;
+          detail.classList.remove('hidden');
+        } else {
+          detail.classList.add('hidden');
+        }
+      }
+
+      async function syncFromGoogleSheets(isAuto) {
+        const rawInput = document.getElementById('sheetUrlInput').value.trim();
+        if (!rawInput) {
+          if (!isAuto) showToast('Sila tampal pautan CSV Google Sheets terlebih dahulu.', 'error');
+          return;
+        }
+        const fetchUrl = normalizeGoogleSheetCsvUrl(rawInput);
+        if (!/^https:\/\//i.test(fetchUrl)) {
+          if (!isAuto) showToast('Pautan mesti bermula dengan https://', 'error');
+          return;
+        }
+
+        state.sheetUrl = rawInput;
+        saveState();
+
+        const btn = document.getElementById('btnSyncSheet');
+        const btnText = document.getElementById('btnSyncSheetText');
+        btn.disabled = true;
+        btnText.textContent = 'Menyegerak...';
+
+        try {
+          const cacheBust = fetchUrl + (fetchUrl.includes('?') ? '&' : '?') + '_t=' + Date.now();
+          const res = await fetch(cacheBust);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const csvText = await res.text();
+          if (/<html/i.test(csvText.slice(0, 200))) {
+            throw new Error('Pautan bukan CSV awam');
+          }
+
+          const rows = parseCsvRows(csvText);
+          if (rows.length <= 1) {
+            setSheetSyncStatus('Disambung · 0 Rekod', 'bg-teal-500/30 text-teal-200', `Disemak pada ${getTimeNow()} — belum ada respons baharu dalam Google Sheet.`);
+            if (!isAuto) showToast('Disambung, tetapi belum ada peserta dalam Sheet.', 'info');
+            return;
+          }
+
+          // Detect columns from header row
+          const header = rows[0].map(h => h.toLowerCase());
+          let nameCol = header.findIndex(h => /nama|name|peserta/.test(h));
+          let matricCol = header.findIndex(h => /matrik|id|no\.?\s*pelajar|ic/.test(h));
+          let kelasCol = header.findIndex(h => /kelas|class|program|kursus/.test(h));
+          let phoneCol = header.findIndex(h => /tel|phone|hp|whatsapp/.test(h));
+          const hasTimestamp = /timestamp|masa|tarikh/.test(header[0] || '');
+
+          if (nameCol === -1) nameCol = hasTimestamp ? 1 : 0;
+          if (matricCol === -1) matricCol = nameCol + 1;
+          if (kelasCol === -1) kelasCol = nameCol + 2;
+
+          // Clear initial sample participants on first real Google Sheets sync if no winners yet
+          const isOnlySamples = state.participants.length > 0 && state.participants.every(p => /^p[1-8]$/.test(p.id)) && state.winners.length === 0;
+          if (isOnlySamples) {
+            state.participants = [];
+            state.nextSeq = 1;
+          }
+
+          const existingKeys = new Set(state.participants.map(p => p.syncKey || `${p.name.toLowerCase()}|${p.matric.toLowerCase()}`));
+          let added = 0;
+
+          for (let i = 1; i < rows.length; i++) {
+            const cols = rows[i];
+            const name = (cols[nameCol] || '').trim();
+            if (!name) continue;
+            const matric = (cols[matricCol] || '-').trim().toUpperCase();
+            const kelas = (cols[kelasCol] || '-').trim().toUpperCase();
+            const phone = phoneCol >= 0 ? (cols[phoneCol] || '').trim() : '';
+            const syncKey = `${name.toLowerCase()}|${matric.toLowerCase()}`;
+
+            if (!existingKeys.has(syncKey)) {
+              existingKeys.add(syncKey);
+              state.participants.push({
+                id: 'gs_' + Date.now() + '_' + i,
+                syncKey,
+                ticket: formatTicket(state.nextSeq++),
+                name,
+                matric,
+                kelas,
+                phone,
+                time: getTimeNow(),
+                stamps: [false, false, false, false],
+                won: false
+              });
+              added++;
+            }
+          }
+
+          saveState();
+          renderCounts();
+          renderTable();
+          setSheetSyncStatus(
+            'Live Aktif',
+            'bg-emerald-500/30 text-emerald-200 border border-emerald-400/40',
+            `Disegerak pada ${getTimeNow()} · ${added > 0 ? added + ' peserta baharu ditambah' : 'Tiada rekod baharu'} (Jumlah: ${state.participants.length}).`
+          );
+          if (!isAuto) {
+            showToast(added > 0 ? `${added} peserta baharu disegerak dari Google Sheets!` : 'Senarai sudah terkini!', 'success');
+          }
+        } catch (err) {
+          setSheetSyncStatus(
+            'Gagal Sambung',
+            'bg-rose-500/30 text-rose-200 border border-rose-400/40',
+            'Pastikan Google Sheet telah ditetapkan kepada "File -> Share -> Publish to web -> CSV" (awam) dan cuba semula.'
+          );
+          if (!isAuto) showToast('Gagal membaca Google Sheet. Semak tetapan Publish to web (CSV).', 'error');
+        } finally {
+          btn.disabled = false;
+          btnText.textContent = 'Sync Sekarang';
+        }
+      }
+
+      document.getElementById('btnSyncSheet').addEventListener('click', () => syncFromGoogleSheets(false));
+      document.getElementById('chkAutoSync').addEventListener('change', (e) => {
+        if (autoSyncTimer) {
+          clearInterval(autoSyncTimer);
+          autoSyncTimer = null;
+        }
+        if (e.target.checked) {
+          if (!document.getElementById('sheetUrlInput').value.trim()) {
+            e.target.checked = false;
+            showToast('Tampal pautan CSV Google Sheets dahulu sebelum aktifkan Auto-Sync.', 'error');
+            return;
+          }
+          syncFromGoogleSheets(false);
+          autoSyncTimer = setInterval(() => syncFromGoogleSheets(true), 15000);
+          showToast('Auto-Sync setiap 15 saat diaktifkan!', 'info');
+        } else {
+          showToast('Auto-Sync dihentikan.', 'info');
+        }
+      });
+
+      document.getElementById('btnSheetGuide').addEventListener('click', () => {
+        document.getElementById('sheetGuideModal').classList.remove('hidden');
+      });
+      document.getElementById('btnCloseSheetGuide').addEventListener('click', () => {
+        document.getElementById('sheetGuideModal').classList.add('hidden');
+      });
+      document.getElementById('btnOkSheetGuide').addEventListener('click', () => {
+        document.getElementById('sheetGuideModal').classList.add('hidden');
+      });
+
+      // Initialize
+      loadState();
+      if (state.sheetUrl) {
+        document.getElementById('sheetUrlInput').value = state.sheetUrl;
+      }
+      updateQrDisplays();
+      renderCounts();
+      renderTable();
+      renderWinners();
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    })();
+  </script>
 </body>
 </html>
