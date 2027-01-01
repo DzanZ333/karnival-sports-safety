@@ -175,7 +175,7 @@
                   id="qrUrlInput"
                   type="url"
                   value="https://karnival-sports-safety.vercel.app/#daftar"
-                  placeholder="https://forms.gle/..."
+                  placeholder="https://karnival-sports-safety.vercel.app/#daftar"
                   class="flex-1 min-w-0 px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
                 />
                 <button id="btnUpdateQr" type="button" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition shrink-0">
@@ -1612,6 +1612,8 @@
 
       // Initialize
       loadState();
+      // Always use website form for QR (ignore old Google Form URL)
+      state.qrUrl = 'https://karnival-sports-safety.vercel.app/#daftar';
       if (state.sheetUrl) {
         document.getElementById('sheetUrlInput').value = state.sheetUrl;
       }
