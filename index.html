@@ -14,11 +14,27 @@
   <style>
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: #f1f5f9;
       color: #0f172a;
+      background: linear-gradient(135deg, #e0f2fe 0%, #ccfbf1 30%, #fef3c7 60%, #fce7f3 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: 
+        radial-gradient(circle at 20% 20%, rgba(0, 168, 150, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(242, 84, 91, 0.12) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(245, 158, 11, 0.08) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: -1;
     }
     .carnival-header {
-      background: linear-gradient(135deg, #0b1e3b 0%, #102a52 60%, #0d3b4c 100%);
+      background: rgba(11, 30, 59, 0.75);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
       position: relative;
       overflow: hidden;
     }
@@ -26,15 +42,32 @@
       background: linear-gradient(90deg, #00a896 0%, #00a896 35%, #f2545b 35%, #f2545b 68%, #f59e0b 68%, #f59e0b 100%);
     }
     .stage-box {
-      background: radial-gradient(circle at top, #173a6e 0%, #0b1e3b 70%);
-      box-shadow: 0 20px 50px -12px rgba(11, 30, 59, 0.45);
+      background: rgba(23, 58, 110, 0.65);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.55);
+      backdrop-filter: blur(16px) saturate(160%);
+      -webkit-backdrop-filter: blur(16px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+    .glass-card-dark {
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
     }
     .winner-glow {
       animation: pulseGlow 1.6s ease-in-out infinite;
     }
     @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(0, 168, 150, 0.45), 0 0 24px rgba(0, 168, 150, 0.35); }
-      50% { box-shadow: 0 0 0 10px rgba(0, 168, 150, 0), 0 0 36px rgba(242, 84, 91, 0.45); }
+      0%, 100% { box-shadow: 0 0 0 0 rgba(0, 168, 150, 0.4), 0 0 24px rgba(0, 168, 150, 0.3); }
+      50% { box-shadow: 0 0 0 12px rgba(0, 168, 150, 0), 0 0 40px rgba(242, 84, 91, 0.4); }
     }
     .slot-blur {
       filter: blur(0.6px);
@@ -45,9 +78,18 @@
       margin: 0 auto;
       border-radius: 0.75rem;
     }
+    /* Glass inputs */
+    input, select, textarea {
+      background: rgba(255, 255, 255, 0.7) !important;
+      backdrop-filter: blur(8px);
+      border-color: rgba(255, 255, 255, 0.5) !important;
+    }
+    input:focus, select:focus, textarea:focus {
+      background: rgba(255, 255, 255, 0.9) !important;
+    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col relative">
 
   <!-- Header -->
   <header class="carnival-header text-white shadow-lg">
@@ -98,7 +140,7 @@
     <section id="viewQr" class="space-y-5">
 
       <!-- Live Google Sheets Auto-Sync Card -->
-      <div class="bg-gradient-to-r from-slate-900 via-[#102a52] to-teal-900 text-white rounded-2xl p-4 sm:p-5 shadow-sm border border-teal-500/30">
+      <div class="glass-card-dark text-white rounded-2xl p-4 sm:p-5 shadow-sm border border-teal-500/30">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div class="flex items-start gap-3">
             <div class="w-10 h-10 rounded-xl bg-teal-500/20 border border-teal-400/40 flex items-center justify-center shrink-0 mt-0.5">
@@ -299,26 +341,26 @@
     <section id="viewList" class="hidden space-y-5">
       <!-- KPI Cards -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <div class="glass-card rounded-2xl p-4 border border-slate-200 shadow-sm">
           <p class="text-xs font-medium text-slate-500">Jumlah Kehadiran</p>
           <p id="statTotal" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
         </div>
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <div class="glass-card rounded-2xl p-4 border border-slate-200 shadow-sm">
           <p class="text-xs font-medium text-slate-500">Layak Cabutan</p>
           <p id="statEligible" class="text-2xl font-extrabold text-teal-600 mt-1">0</p>
         </div>
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <div class="glass-card rounded-2xl p-4 border border-slate-200 shadow-sm">
           <p class="text-xs font-medium text-slate-500">Lengkap 4 Stamp</p>
           <p id="statFullStamps" class="text-2xl font-extrabold text-indigo-600 mt-1">0</p>
         </div>
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <div class="glass-card rounded-2xl p-4 border border-slate-200 shadow-sm">
           <p class="text-xs font-medium text-slate-500">Sudah Menang</p>
           <p id="statWinners" class="text-2xl font-extrabold text-rose-600 mt-1">0</p>
         </div>
       </div>
 
       <!-- Toolbar -->
-      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+      <div class="glass-card rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         <div class="flex flex-col sm:flex-row gap-2.5 flex-1">
           <div class="relative flex-1">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -355,7 +397,7 @@
       </div>
 
       <!-- Table -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="glass-card rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
@@ -514,7 +556,7 @@
 
   <!-- Confirmation Modal (Replaces window.confirm) -->
   <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl">
+    <div class="glass-card rounded-2xl max-w-sm w-full p-6 shadow-xl">
       <h3 id="confirmTitle" class="text-base font-bold text-slate-900">Sahkan Tindakan</h3>
       <p id="confirmMessage" class="text-sm text-slate-600 mt-2"></p>
       <div class="mt-5 flex justify-end gap-2">
@@ -526,7 +568,7 @@
 
   <!-- Google Sheets Setup Guide Modal -->
   <div id="sheetGuideModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+    <div class="glass-card rounded-2xl max-w-md w-full p-6 shadow-2xl">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
           <i data-lucide="sheet" class="w-4 h-4 text-teal-600"></i>
